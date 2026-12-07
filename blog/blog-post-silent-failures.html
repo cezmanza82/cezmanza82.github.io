@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Failures That Don't Look Like Failures — czerwin.net</title>
+  <meta name="description" content="Three times my self-publishing blog broke this year, and none of them looked broken. A stuck deploy, an expired token and a flat battery — and what now catches each one." />
+  <meta property="og:title" content="The Failures That Don't Look Like Failures" />
+  <meta property="og:description" content="Three times my self-publishing blog broke this year, and none of them looked broken. A stuck deploy, an expired token and a flat battery — and what now catches each one." />
+  <meta property="og:image"        content="https://czerwin.net/img/blog-post28.jpg" />
+  <meta property="og:image:width"  content="1200" />
+  <meta property="og:image:height" content="800" />
+  <meta property="og:url" content="https://czerwin.net/blog/blog-post-silent-failures.html" />
+  <meta property="og:type" content="article" />
+  <link rel="canonical" href="https://czerwin.net/blog/blog-post-silent-failures.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Lora:ital,wght@0,600;1,400&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+  <style>
+    :root {
+      --brand:    #2563eb;
+      --brand-h:  #1d4ed8;
+      --dark:     #060b14;
+      --bg:       #0f1117;
+      --surface:  #181c27;
+      --border:   #252a38;
+      --accent:   #4f8ef7;
+      --text:     #e8eaf0;
+      --muted:    #8891a8;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.75; -webkit-font-smoothing: antialiased; }
+
+    .navbar { background: rgba(6,11,20,.94); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,.06); padding: 14px 0; }
+    .navbar-brand { font-weight: 800; font-size: 1.22rem; color: #fff !important; letter-spacing: -.4px; }
+    .navbar-brand .b-accent { color: var(--brand); }
+    .navbar .nav-link { color: rgba(255,255,255,.72) !important; font-size: .88rem; font-weight: 500; transition: color .2s; }
+    .navbar .nav-link:hover { color: #fff !important; }
+    .btn-nav-cta { font-size: .85rem; font-weight: 700; background: var(--brand); color: #fff !important; border-radius: 7px; padding: 6px 18px; transition: background .2s; text-decoration: none; }
+    .btn-nav-cta:hover { background: var(--brand-h); }
+    .navbar-toggler { border-color: rgba(255,255,255,.2); }
+    .navbar-toggler-icon { filter: invert(1); }
+
+    .post-hero { position: relative; width: 100%; height: 480px; overflow: hidden; display: flex; align-items: flex-end; }
+    .post-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    .post-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(6,11,20,.15) 0%, rgba(6,11,20,.75) 60%, rgba(6,11,20,.97) 100%); }
+    .post-hero-content { position: relative; z-index: 2; width: 100%; padding: 0 0 40px; }
+    .post-eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+    .post-hero h1 { font-family: 'Lora', serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 600; color: #fff; letter-spacing: -.5px; margin-bottom: 16px; line-height: 1.2; }
+    .post-meta { font-size: .85rem; color: rgba(255,255,255,.7); display: flex; gap: 20px; flex-wrap: wrap; }
+    .post-meta i { font-size: .8rem; }
+    .post-wrap { max-width: 1000px; margin: 0 auto; padding: 64px 24px 96px; display: grid; grid-template-columns: minmax(0,1fr) 220px; gap: 48px; align-items: start; }
+
+    .post-body > p:first-of-type::first-letter { font-family: 'Lora', serif; font-size: 3.6rem; font-weight: 600; float: left; line-height: .82; margin: 4px 10px 0 0; color: var(--accent); }
+    .post-body h2 { font-family: 'Lora', serif; font-size: 1.5rem; font-weight: 600; color: #fff; margin: 48px 0 16px; letter-spacing: -.2px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .post-body h3 { font-size: 1.05rem; font-weight: 700; color: #fff; margin: 28px 0 10px; }
+    .post-body p { font-size: .97rem; color: #c8ccd8; line-height: 1.85; margin-bottom: 20px; }
+    .post-body strong { color: var(--text); }
+    .post-body ul { margin: 0 0 20px 20px; }
+    .post-body ul li { font-size: .97rem; color: #c8ccd8; line-height: 1.85; margin-bottom: 8px; }
+
+    .callout { background: var(--surface); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 20px 24px; margin: 32px 0; }
+    .callout p { margin: 0; color: var(--text); }
+
+    .rail { border-left: 1px solid var(--border); padding-left: 24px; position: sticky; top: 100px; }
+    .rail-quote { font-family: 'Lora', serif; font-style: italic; font-size: 1.1rem; line-height: 1.5; color: #fff; margin-bottom: 32px; }
+    .rail-quote::before { content: '\201C'; display: block; font-size: 2.2rem; color: var(--accent); line-height: .5; margin-bottom: 8px; }
+    .rail-label { font-size: .68rem; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); margin-bottom: 40px; }
+
+    .site-footer { background: #03060e; border-top: 1px solid rgba(255,255,255,.05); text-align: center; padding: 32px 24px; font-size: 13px; color: var(--muted); }
+    .site-footer a { color: var(--accent); text-decoration: none; }
+
+    .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--muted); text-decoration: none; margin-bottom: 8px; grid-column: 1 / -1; transition: color .2s; }
+    .back-link:hover { color: var(--accent); }
+
+    @media (max-width: 780px) {
+      .post-wrap { grid-template-columns: 1fr; }
+      .rail { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 24px; position: static; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="https://czerwin.net">czerwin<span class="b-accent">.</span></a>
+    <div class="ms-auto d-flex align-items-center gap-3">
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <a href="https://www.linkedin.com/in/cezar-erwin-manzanilla-287a72128/" class="btn-nav-cta" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <li class="nav-item"><a class="nav-link px-3" href="https://czerwin.net/#systems">Systems</a></li>
+        <li class="nav-item"><a class="nav-link px-3 active" href="https://czerwin.net/blog/">Writing</a></li>
+        <li class="nav-item"><a class="nav-link px-3" href="https://czerwin.net/#about">About</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<section class="post-hero">
+  <img class="post-hero-img" src="/img/blog-post28.jpg" alt="A black power plug pulled out and held in front of a white wall socket" />
+  <div class="post-hero-overlay"></div>
+  <div class="post-hero-content">
+    <div class="container">
+      <div class="post-eyebrow">Build Log &nbsp;·&nbsp; Automation</div>
+      <h1>The Failures That Don't Look Like Failures</h1>
+      <div class="post-meta">
+        <span><i class="bi bi-calendar3"></i> December 7, 2026</span>
+        <span><i class="bi bi-clock"></i> 6 min read</span>
+        <span><i class="bi bi-person"></i> czerwin.net</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="post-wrap">
+  <a href="/blog/" class="back-link"><i class="bi bi-arrow-left"></i> Back to blog</a>
+
+  <div class="post-body">
+  <p>On Monday, November 23, my blog was supposed to publish a post about passwords. It didn't. Nothing sent an error. Nothing posted a warning. The page simply never changed, and I didn't find out until five days later, when I noticed the box that runs everything had been dead for over a week.</p>
+
+  <p>This blog runs itself. Every Monday, AI drafts the next week's post, I review it, and a pipeline I built publishes it, checks that it's live, and shares it to LinkedIn and Facebook. Most weeks I don't touch it. That's the point of building it.</p>
+
+  <p>But this year it broke three times, and none of them looked like a failure. You probably have a version of this on your own site: a contact form that still says "Thanks, we'll be in touch" while the email behind it goes nowhere. Here are my three, and what now catches each one.</p>
+
+  <h2>Three Failures That Didn't Look Broken</h2>
+
+  <h3>1. The deploy that never finished</h3>
+  <p>In August, a Monday post was committed and pushed without a single error. Then nothing happened. GitHub Pages, which hosts this site, had a deployment stuck in its queue for over 17 hours, and because it runs one deployment at a time, every newer one waited behind it.</p>
+  <p>The pipeline did one thing right: it never shared the link, because the page never came up. A post pointing to a dead page would have been worse than no post. But it couldn't fix anything either. I checked the network, DNS, the automation server and GitHub access. All fine. The real cause was the stuck run, and I cleared it by hand.</p>
+  <p><strong>What catches it now:</strong> the pipeline asks GitHub directly whether a deployment is stuck. A normal one finishes in under a minute, so anything past five minutes counts as stuck. It cancels the run, starts a fresh one, and tries up to three times before giving up and telling me. It still refuses to share anything until the page is actually live. To be honest, a real stuck deploy hasn't happened since, so that recovery has only been tested on paper.</p>
+
+  <h3>2. The permission that quietly expired</h3>
+  <p>LinkedIn lets an app post on your behalf for 60 days. Then the permission expires, and for a standard app there's no automatic renewal. The first time, on August 31, the LinkedIn step failed with "token expired". Because the sharing step is all-or-nothing, Facebook didn't post either.</p>
+  <p>That all-or-nothing rule is deliberate. If one platform fails, both stop, so once I fix the broken one I can re-share to both without posting twice anywhere. It just means one expired permission silences everything.</p>
+  <p>On November 2 it expired again, and this time reconnecting kept failing with a bare "Unauthorized". Debug logging showed what was really going on: after an upgrade to my automation server, the login session was being dropped on the redirect back from LinkedIn. One setting fixed it.</p>
+  <p><strong>What catches it now:</strong> honestly, me. There's still no alert for this one. The next expiry is in early January, and it's the one gap I've chosen to leave manual for now.</p>
+
+  <h3>3. The charger nobody noticed</h3>
+  <p>The machine that runs all of this is an always-on laptop at home. Some time in November its charger came unplugged. A laptop doesn't complain about that. It just keeps running on battery, until around November 19 it didn't. The system log just stops, mid-morning, with no shutdown.</p>
+  <p>Everything scheduled after that silently didn't happen: the reminders, the November 23 publish, the sharing. When I plugged it back in on November 28, the battery was at 2%. The password post went out a week late, on November 30.</p>
+  <p><strong>What catches it now:</strong> a small script runs every five minutes and checks whether the charger is connected. The moment it isn't, my phone gets a notification. It reminds me every 30 minutes while it's still unplugged, sends an urgent alert below 30% battery, and sends an all-clear when power is back.</p>
+
+  <div class="callout">
+    <p>A system that stops is fine. A system that stops and tells nobody is the real failure.</p>
+  </div>
+
+  <h2>What I Got Wrong, and What I Still Haven't Fixed</h2>
+  <p>In every case, the pipeline's safety rules worked. Nothing broken ever went public. What failed was the part after the stop: no one found out. I'd spent a lot of effort making sure the system wouldn't do the wrong thing, and very little making sure it would tell me when it couldn't do the right one.</p>
+  <p>The alerts have limits too. A phone notification only works if the notification service is up and my phone isn't on silent. Add too many alerts and I'll start ignoring all of them, which is why only the things that actually stop the pipeline get one. And the LinkedIn gap is still open.</p>
+
+  <h2>What I'd Tell Anyone Automating Something</h2>
+  <p>For anything you set up to run on its own, a website form, a scheduled backup, an automated post, ask three questions:</p>
+  <ul>
+    <li><strong>When it fails, does it fail loudly or quietly?</strong> Assume quietly unless you've seen otherwise.</li>
+    <li><strong>When it fails, does it stop or does it do the wrong thing?</strong> Stopping is the good answer.</li>
+    <li><strong>Who finds out, and how fast?</strong> If the answer is "whoever notices", that's the gap.</li>
+  </ul>
+  <p>For a contact form, that third answer is a five-minute habit: send yourself a test message every so often and check it arrives. For a pipeline, it's an alert. Either way, someone has to look.</p>
+
+  <h2>Closing</h2>
+  <p>Automation that runs itself is great until the week it doesn't and nobody knows. Each of these failures took minutes to fix and days to notice. Make the noticing automatic too.</p>
+
+  <p>If you're running something similar, I'm happy to compare notes. <a href="https://www.linkedin.com/in/cezar-erwin-manzanilla-287a72128/" style="color: var(--accent);" target="_blank" rel="noopener">Find me on LinkedIn</a>.</p>
+
+  <h2>Further reading</h2>
+  <ul>
+    <li><a href="/blog/blog-post-reliable-website-habits.html" style="color: var(--accent);">3 Quiet Habits Behind Every Reliable Website</a> — czerwin.net</li>
+    <li><a href="/blog/blog-post-small-business-automation.html" style="color: var(--accent);">The Automation That Actually Saves You Time — And the Kind That Doesn't</a> — czerwin.net</li>
+  </ul>
+  </div>
+
+  <div class="rail">
+    <div class="rail-quote">Each of these failures took minutes to fix and days to notice.</div>
+    <div class="rail-label">3 silent failures<br>stuck deploy · expired token · flat battery</div>
+    <div class="rail-quote" style="font-size: .95rem;">A system that stops is fine. A system that stops and tells nobody is the real failure.</div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p>© 2026 <a href="https://czerwin.net">czerwin.net</a> · Infrastructure × AI · Philippines</p>
+  <p style="margin-top:8px;"><a href="/blog/">← Back to blog</a></p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
